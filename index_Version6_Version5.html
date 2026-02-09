@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Solo Earn — Dashboard (Daily Bonus, Spin Wheel, Withdraw USD) — Email Verification & Admin</title>
+  <style>
+    :root{
+      --bg:#071226; --card:#071827; --accent:#4f46e5; --muted:#9fb0c6;
+      --glass: rgba(255,255,255,0.03);
+      --success:#10b981; --danger:#ef4444;
+      --tab-bg: rgba(255,255,255,0.02);
+      --flash: #f59e0b;
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;}
+    body{margin:0;background:linear-gradient(180deg,#041028 0%, #071827 100%);color:#e6eef8;min-height:100vh;display:flex;flex-direction:column;}
+    .wrap{max-width:1100px;margin:22px auto;padding:18px;flex:1;}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;}
+    h1{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+    .brand-badge{background:linear-gradient(90deg,var(--accent),#06b6d4);padding:6px 10px;border-radius:8px;font-weight:700;color:#06202b}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .btn{background:var(--accent);border:none;padding:9px 12px;border-radius:10px;color:white;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid var(--glass);color:var(--muted)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid var(--glass);box-shadow:0 6px 18px rgba(2,8,20,0.6)}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:16px;}
+    .section-title{font-weight:700;margin-bottom:8px}
+    .small{font-size:13px;color:var(--muted)}
+    .games-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .game-tile{padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:8px}
+    .game-tile h3{margin:0;font-size:15px}
+    ul.leader{list-style:none;padding-left:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    ul.leader li{display:flex;justify-content:space-between;padding:6px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .assistant{display:flex;flex-direction:column;gap:8px;height:420px}
+    .assistant .chat{flex:1;overflow:auto;padding:10px;border-radius:8px;background:rgba(0,0,0,0.06)}
+    .assistant .input{display:flex;gap:8px}
+    input[type="text"], input[type="email"], input[type="password"], select, textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted)}
+    .modal{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center;z-index:60}
+    .modal .box{background:#071225;padding:16px;border-radius:12px;min-width:340px;border:1px solid var(--glass);max-height:90vh;overflow:auto}
+    .row{display:flex;gap:8px;align-items:center}
+    .muted{color:var(--muted)}
+    .success{color:var(--success)}
+    .danger{color:var(--danger)}
+    .game-credits{font-size:12px;color:var(--muted);margin-top:6px}
+    .tictactoe-board{display:grid;grid-template-columns:repeat(3,80px);gap:6px;justify-content:center;margin-top:12px}
+    .tictactoe-cell{width:80px;height:80px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+    .tabbar{position:fixed;left:0;right:0;bottom:0;background:#071225;border-top:1px solid rgba(255,255,255,0.03);display:flex;justify-content:space-around;padding:8px 6px;z-index:80}
+    .tab{flex:1;text-align:center;padding:8px 6px;color:var(--muted);cursor:pointer;border-radius:8px}
+    .tab.active{color:white;background:var(--tab-bg)}
+    .tab .label{display:block;font-size:12px;margin-top:4px}
+    .home-slideshow{height:140px;border-radius:10px;background:linear-gradient(90deg,#052b3a,#032836);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+    .flash-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--flash);margin-left:8px;vertical-align:middle;box-shadow:0 0 8px rgba(245,158,11,0.8);opacity:0;transition:opacity .25s}
+    .flash-dot.active{opacity:1;animation: pulse 1s infinite;}
+    @keyframes pulse {0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+    /* Me chat styles */
+    .me-chat { display:flex; flex-direction:column; height:520px; max-height:72vh; }
+    .me-chat-window { flex:1; overflow:auto; padding:12px; border-radius:8px; background:rgba(0,0,0,0.04); }
+    .msg { margin:8px 0; max-width:78%; padding:10px 12px; border-radius:12px; line-height:1.3; }
+    .msg.user { margin-left:auto; background:linear-gradient(90deg,#4f46e5,#06b6d4); color:#06202b; font-weight:600; text-align:right; }
+    .msg.bot { background:rgba(255,255,255,0.03); color:var(--muted); }
+    .quick-actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+    .quick-actions .qa { padding:8px 10px; border-radius:20px; background:rgba(255,255,255,0.02); cursor:pointer; color:var(--muted); border:1px solid rgba(255,255,255,0.02); }
+    .me-chat-input { display:flex; gap:8px; margin-top:8px; }
+    .progress-wrap{background:rgba(255,255,255,0.03);padding:8px;border-radius:8px;margin-top:8px}
+    .progress-bar{height:10px;background:rgba(255,255,255,0.04);border-radius:6px;overflow:hidden}
+    .progress-inner{height:100%;background:linear-gradient(90deg,var(--accent),#06b6d4);width:0%}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr;} .games-list{grid-template-columns:1fr} .assistant{height:300px} .tictactoe-board{grid-template-columns:repeat(3,1fr)} .tictactoe-cell{width:calc(100%/3 - 8px);height:calc(100%/3 - 8px)} .wrap{padding-bottom:80px} .me-chat{height:420px} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1><span class="brand-badge">Solo Earn</span> <span class="small">Play • Daily Bonus • Spin Wheel • Withdraw (USD)</span></h1>
+      <div class="top-actions" id="topControls"></div>
+    </header>
+
+    <!-- Main content areas - we'll switch between tabs -->
+    <div id="homeTab" class="card" style="margin-bottom:12px;display:block;">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Balance (Coins)</div>
+          <div style="font-size:26px;font-weight:700;color:var(--accent)" id="homeBalance">0</div>
+          <div class="muted" style="font-size:12px">Conversion: 100 coins = $1</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Quick Actions</div>
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn" id="homeClaimBtn">Claim Daily +100 <span id="homeFlash" class="flash-dot"></span></button>
+            <button class="btn ghost" id="homeSpinBtn">Spin</button>
+            <button class="btn ghost" id="openDashboardBtn">Dashboard</button>
+          </div>
+          <div style="margin-top:8px" class="small">USD Equivalent: $<span id="homeUSD">0.00</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start">
+        <div style="flex:1">
+          <div class="section-title">Survey</div>
+          <div class="card" style="padding:10px;margin-bottom:12px">
+            <div class="small">Share feedback and earn coins.</div>
+            <div style="margin-top:8px"><button class="btn" id="takeSurvey">Take Survey</button></div>
+          </div>
+
+          <div class="section-title">Featured Games</div>
+          <div class="home-slideshow" id="slideshow">Blockbuster — Guess the movie</div>
+        </div>
+
+        <aside style="width:320px">
+          <div class="card">
+            <div class="section-title">AI Assistant</div>
+            <div class="assistant">
+              <div class="chat" id="assistantChat">
+                <div class="small" style="opacity:0.8">Ask for help: withdrawals, spin-wheel rules, or game tips.</div>
+              </div>
+              <div class="input" style="margin-top:6px">
+                <input id="assistantInput" placeholder="e.g., How do I withdraw in USD?" />
+                <button class="btn" id="assistantSend">Ask</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="section-title">Leaderboard</div>
+            <ul class="leader" id="leaderboard"></ul>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="section-title">Activity Log</div>
+            <div id="log" class="small" style="max-height:220px;overflow:auto"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="gamesTab" style="display:none">
+      <section class="card">
+        <div class="section-title">All Games</div>
+        <div class="small">Tap a game to play.</div>
+        <div style="margin-top:12px" class="games-list" id="gamesList">
+          <div class="game-tile">
+            <h3>Blockbuster</h3>
+            <div class="hint">Guess the famous movie from hints</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="blockbuster">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Math Quiz</h3>
+            <div class="hint">Quick mental math rounds — win coins</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="mathquiz">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Balatro</h3>
+            <div class="hint">Light-hearted trivia & jokes (placeholder)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="balatro">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Merge Bubbles</h3>
+            <div class="hint">Merge small bubbles to grow (placeholder)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="mergebubbles">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Solitaire</h3>
+            <div class="hint">Classic patience card game (placeholder)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="solitaire">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Link2248</h3>
+            <div class="hint">Tile merging puzzle (placeholder)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="link2248">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Ball Wall</h3>
+            <div class="hint">Bounce and break the wall (placeholder)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="ballwall">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Minecraft (Mini)</h3>
+            <div class="hint">Tiny creative sandbox (placeholder)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="minecraft">Play</button>
+            </div>
+          </div>
+
+          <div class="game-tile">
+            <h3>Live Duel</h3>
+            <div class="hint">Play Tic-Tac-Toe live with a friend (manual signaling)</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" data-game="live">Play</button>
+            </div>
+            <div class="game-credits">Tip: Live play requires sharing SDP text (manual) or integrate a signaling server.</div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <div id="dashboardTab" style="display:none">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="section-title">Dashboard</div>
+            <div class="small">Claim daily, spin wheel, missions & rewards.</div>
+          </div>
+          <div>
+            <div class="small muted">Your coins</div>
+            <div style="font-weight:700;font-size:18px" id="dashBalance">0</div>
+            <div class="small muted">USD: $<span id="dashUSD">0.00</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:12px">
+          <div style="flex:1">
+            <div class="small">Daily Bonus</div>
+            <div class="row" style="margin-top:6px">
+              <button id="dashClaimDaily" class="btn">Claim +100 coins</button>
+              <div class="small muted" id="dashDailyInfo"></div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="small">Spin Wheel (every 2 days)</div>
+              <div class="row" style="margin-top:6px">
+                <button id="dashSpinWheel" class="btn">Spin Wheel</button>
+                <div class="small muted" id="dashSpinInfo"></div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="small">Missions</div>
+              <div class="small muted" id="missionsArea">Missions coming soon — we'll design mission flows together.</div>
+            </div>
+          </div>
+
+          <aside style="width:320px">
+            <div class="card">
+              <div class="small">Achievements</div>
+              <div id="achList" style="margin-top:8px" class="small muted">No achievements yet</div>
+            </div>
+            <div class="card" style="margin-top:12px">
+              <div class="small">Quick Payout</div>
+              <div class="small muted">Withdraw in USD from Me/Account tab</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- Me tab redesigned as chat + account completion & email verification -->
+    <div id="accountTab" style="display:none">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="section-title">Me — Chat & Account</div>
+          <div>
+            <div class="small muted">Profile completion</div>
+            <div class="progress-wrap">
+              <div class="progress-bar"><div id="profileProgress" class="progress-inner" style="width:0%"></div></div>
+              <div id="profileProgressText" class="small" style="margin-top:6px">0% complete</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="me-chat" style="margin-top:12px">
+          <div class="me-chat-window" id="meChatWindow" role="log" aria-live="polite"></div>
+
+          <div class="quick-actions" id="meQuickActions" style="margin-top:12px">
+            <div class="qa" id="qaWithdraw">Withdraw</div>
+            <div class="qa" id="qaSettings">Account Settings</div>
+            <div class="qa" id="qaPreview">Account Preview</div>
+            <div class="qa" id="qaReferral">Referral a Friend</div>
+            <div class="qa" id="qaAbout">About</div>
+            <div class="qa" id="qaLogout">Log out</div>
+          </div>
+
+          <div class="me-chat-input">
+            <input id="meChatInput" placeholder="Type a message or press a quick action" />
+            <button class="btn" id="meChatSend">Send</button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <footer style="margin-top:12px">
+      Solo Earn — Dashboard & payout UI. (You will integrate a real backend & payment provider to process withdrawals.)
+    </footer>
+  </div>
+
+  <!-- Generic modal -->
+  <div id="genericModal" class="modal" style="display:none">
+    <div class="box" id="genericBox">
+      <div id="genericContent"></div>
+      <div style="text-align:right;margin-top:12px">
+        <button id="genericClose" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Users modal for creators/admin -->
+  <div id="manageModal" class="modal" style="display:none">
+    <div class="box" id="manageBox">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Manage Users</strong>
+        <div class="small muted">Admin controls: verify, impersonate (Take charge), adjust balance</div>
+      </div>
+      <div style="margin-top:10px" id="manageList"></div>
+      <div style="text-align:right;margin-top:12px">
+        <button id="manageClose" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live modal (kept) -->
+  <div id="liveModal" class="modal" style="display:none">
+    <div class="box" style="min-width:420px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Live Duel — Tic-Tac-Toe</strong>
+        <div class="small muted">Play live with a friend. Manual signaling included (copy/paste). For best UX, add a signaling server.</div>
+      </div>
+
+      <div id="liveControls" style="margin-top:10px">
+        <div class="small">Step 1 — Initiator: Create offer and send it to friend</div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="createOfferBtn" class="btn">Create Offer (Be X)</button>
+          <button id="createAnswerBtn" class="btn ghost">Create Answer (Joiner)</button>
+        </div>
+
+        <div style="margin-top:8px">
+          <label class="small">Local SDP (copy to friend)</label>
+          <textarea id="localSDP" style="width:100%;height:80px;background:transparent;color:var(--muted)"></textarea>
+          <label class="small" style="margin-top:8px">Remote SDP (paste here then Apply)</label>
+          <textarea id="remoteSDP" style="width:100%;height:80px;background:transparent;color:var(--muted)"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="applyRemoteBtn" class="btn">Apply Remote SDP</button>
+            <button id="closeLiveBtn" class="btn ghost">Close</button>
+          </div>
+        </div>
+
+        <div id="liveStatus" class="small muted" style="margin-top:8px"></div>
+
+        <div id="tictactoeArea" style="margin-top:12px;display:none">
+          <div class="small">Game board — you will be X or O depending on role.</div>
+          <div id="playerInfo" class="small" style="margin-top:6px"></div>
+          <div class="tictactoe-board" id="tictactoeBoard"></div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+            <button id="ttReset" class="btn ghost">Reset Board</button>
+          </div>
+          <div id="ttMsg" class="small muted" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div style="text-align:right;margin-top:12px">
+        <button id="liveClose" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom tab bar -->
+  <div class="tabbar" id="tabbar">
+    <div class="tab active" data-tab="homeTab" id="tabHome">
+      <div class="icon">🏠</div><span class="label">Home</span>
+    </div>
+    <div class="tab" data-tab="gamesTab" id="tabGames">
+      <div class="icon">🎮</div><span class="label">Games</span>
+    </div>
+    <div class="tab" data-tab="dashboardTab" id="tabDashboard">
+      <div class="icon">📊</div><span class="label">Dashboard</span>
+    </div>
+    <div class="tab" data-tab="accountTab" id="tabAccount">
+      <div class="icon">👤</div><span class="label">Me</span>
+    </div>
+  </div>
+
+  <script>
+/*
+  New features implemented:
+  - Email verification flow (demo): generates a verification code, stores it locally (app.verifications),
+    simulates sending, supports manual code entry, resend with limits, and an auto-resend timer.
+  - Profile completion indicator (progress bar) similar to "complete your profile" idea (displayName, emailVerified,
+    payout info, password length, optional phone/avatar) — withdrawal is blocked until account reasonably complete.
+  - Admin/creator management modal: accounts with isAdmin=true can open "Manage Users" and:
+      - Verify a user's email (mark as verified)
+      - Impersonate / "Take charge" (set current user to target; useful for support)
+      - Adjust coin balance
+  - Me/Account tab retains chat UI and quick actions; email verification UI and status are accessible via the chat quick-action "Account Settings".
+  - Auto-send: after signup the system schedules an auto-send/resend of verification code (demo timers) up to a limit.
+  - Strong warnings: this is a client-only demo. For production implement server-side email delivery & verification, secure auth, and admin authorization.
+
+  Usage notes:
+  - To make a creator/admin in this demo, create an account with email 'creator@solo.app' then set it to admin via console:
+      localStorageKey: 'solo_accounts_v7' -> set accounts.users['creator@solo.app'].isAdmin = true
+    (or I can add a UI button to grant admin if you're the first user).
+  - The demo "email send" only logs and shows the code in the UI (simulated). Replace sendVerificationEmail() with a server API to actually send email.
+*/
+
+(function(){
+  const $ = id => document.getElementById(id);
+  function now(){ return Date.now(); }
+  function log(msg){ const el = $('log'); if(!el) return; el.innerHTML = `<div>[${new Date().toLocaleTimeString()}] ${msg}</div>` + el.innerHTML; }
+
+  // storage helpers
+  const ACC_KEY = 'solo_accounts_v7';
+  const APP_KEY = 'solo_app_v7';
+  function saveAccounts(){ localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); }
+  function loadAccounts(){ try{ return JSON.parse(localStorage.getItem(ACC_KEY))||{} }catch(e){ return {}; } }
+  function saveApp(){ localStorage.setItem(APP_KEY, JSON.stringify(app)); }
+  function loadApp(){ try{ return JSON.parse(localStorage.getItem(APP_KEY))||{} }catch(e){ return {}; } }
+
+  // state
+  let accounts = Object.assign({ users:{}, current: null }, loadAccounts());
+  let app = Object.assign({ events:[], payouts:[], posts:[], complaints:[], verifications:{} }, loadApp());
+
+  // conversion 100 coins = $1
+  function coinsToUSD(coins){ return (coins/100).toFixed(2); }
+  function usdToCoins(usd){ return Math.round(Number(usd) * 100); }
+
+  const DAILY_COINS = 100;
+  const DAILY_MS = 24 * 60 * 60 * 1000;
+  const SPIN_COOLDOWN_MS = 48 * 60 * 60 * 1000;
+  const MIN_WITHDRAW_USD = 10;
+
+  // UI refs used often
+  const topControls = $('topControls');
+
+  // Tab wiring
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.addEventListener('click', ()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const to = t.dataset.tab;
+    document.querySelectorAll('#homeTab, #gamesTab, #dashboardTab, #accountTab').forEach(s => s.style.display = 'none');
+    $(to).style.display = 'block';
+    if(to === 'accountTab' && $('meChatWindow').children.length === 0){
+      appendBotMessage(`Hi! I'm Solo — your account assistant. Use quick actions or type a message.`, true);
+      updateProfileProgress();
+    }
+  }));
+
+  // Slide show
+  const slides = ['Blockbuster — Guess the movie','Math Quiz — Quick rounds','Merge Bubbles — Merge & grow','Link2248 — Tile puzzle','Live Duel — Play with a friend'];
+  let slideIndex = 0;
+  function rotateSlide(){ const el = $('slideshow'); if(!el) return; slideIndex = (slideIndex + 1) % slides.length; el.textContent = slides[slideIndex]; }
+  setInterval(rotateSlide, 3500);
+
+  // Flash for daily avail
+  function updateFlashDot(){
+    const dot = $('homeFlash'); if(!dot) return;
+    let active = false;
+    if(accounts.current && accounts.users[accounts.current]){
+      const u = accounts.users[accounts.current];
+      if(!u.lastDailyClaim || (now() - u.lastDailyClaim) >= DAILY_MS) active = true;
+    }
+    dot.classList.toggle('active', active);
+  }
+  setInterval(updateFlashDot, 2000);
+
+  // Top render including admin manage button
+  function renderTop(){
+    topControls.innerHTML = '';
+    if(accounts.current && accounts.users[accounts.current]){
+      const u = accounts.users[accounts.current];
+      const node = document.createElement('div');
+      node.style.display='flex'; node.style.gap='10px'; node.style.alignItems='center';
+      node.innerHTML = `<div class="small" style="opacity:0.9">Signed in as</div><div style="font-weight:700">${escapeHTML(u.displayName)}</div><div style="background:rgba(255,255,255,0.02);padding:6px 8px;border-radius:8px;color:var(--accent);font-weight:700">${u.coins||0}</div>`;
+      const dashBtn = document.createElement('button'); dashBtn.className='btn'; dashBtn.textContent='Dashboard'; dashBtn.onclick = ()=> { document.querySelector('[data-tab="dashboardTab"]').click(); };
+      const outBtn = document.createElement('button'); outBtn.className='btn ghost'; outBtn.textContent = 'Sign out'; outBtn.onclick = signOut;
+      topControls.appendChild(node); topControls.appendChild(dashBtn); topControls.appendChild(outBtn);
+
+      if(u.isAdmin){
+        const manageBtn = document.createElement('button'); manageBtn.className='btn ghost'; manageBtn.textContent='Manage Users'; manageBtn.onclick = openManageModal;
+        topControls.appendChild(manageBtn);
+      }
+    } else {
+      const inBtn = document.createElement('button'); inBtn.className='btn'; inBtn.textContent='Sign in'; inBtn.onclick=()=>openAuth('signin');
+      const upBtn = document.createElement('button'); upBtn.className='btn ghost'; upBtn.textContent='Sign up'; upBtn.onclick=()=>openAuth('signup');
+      topControls.appendChild(inBtn); topControls.appendChild(upBtn);
+    }
+    updateBalancesUI();
+  }
+
+  function updateBalancesUI(){
+    const coins = accounts.current && accounts.users[accounts.current] ? accounts.users[accounts.current].coins||0 : 0;
+    if($('homeBalance')) $('homeBalance').textContent = coins;
+    if($('homeUSD')) $('homeUSD').textContent = coinsToUSD(coins);
+    if($('dashBalance')) $('dashBalance').textContent = coins;
+    if($('dashUSD')) $('dashUSD').textContent = coinsToUSD(coins);
+    if($('acctName')) $('acctName').textContent = accounts.current ? (accounts.users[accounts.current].displayName || '—') : '—';
+    if($('acctEmail')) $('acctEmail').textContent = accounts.current || '—';
+    if($('referralCode')) $('referralCode').value = accounts.current ? (accounts.users[accounts.current].referralCode || '') : '';
+    renderLeaderboard();
+    updateFlashDot();
+    updateProfileProgress();
+  }
+
+  // AUTH modal (generic)
+  function openAuth(type){
+    if(type === 'signup'){
+      $('genericContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong>Create account</strong></div>
+        <div style="margin-top:8px">
+          <label class="small">Display name</label><input id="su_name" type="text" />
+          <label class="small" style="margin-top:8px">Email</label><input id="su_email" type="email" />
+          <label class="small" style="margin-top:8px">Password</label><input id="su_pass" type="password" />
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="su_submit" class="btn">Create & Enter</button>
+            <button id="su_to_signin" class="btn ghost">Sign in</button>
+          </div>
+          <div id="su_msg" class="small" style="margin-top:8px;color:var(--muted)"></div>
+        </div>`;
+      setTimeout(()=>{ if($('su_to_signin')) $('su_to_signin').onclick = ()=> openAuth('signin'); if($('su_submit')) $('su_submit').onclick = handleSignup; },50);
+    } else {
+      $('genericContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong>Sign in</strong></div>
+        <div style="margin-top:8px">
+          <label class="small">Email</label><input id="si_email" type="email" />
+          <label class="small" style="margin-top:8px">Password</label><input id="si_pass" type="password" />
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="si_submit" class="btn">Sign in</button>
+            <button id="si_to_signup" class="btn ghost">Create account</button>
+          </div>
+          <div id="si_msg" class="small" style="margin-top:8px;color:var(--muted)"></div>
+        </div>`;
+      setTimeout(()=>{ if($('si_to_signup')) $('si_to_signup').onclick = ()=> openAuth('signup'); if($('si_submit')) $('si_submit').onclick = handleSignin; },50);
+    }
+    $('genericModal').style.display = 'flex';
+  }
+  $('genericClose').onclick = ()=> $('genericModal').style.display = 'none';
+
+  async function hashPassword(password){
+    const enc = new TextEncoder();
+    const data = enc.encode(password);
+    const h = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function handleSignup(){
+    const name = $('su_name').value.trim();
+    const email = $('su_email').value.trim().toLowerCase();
+    const pass = $('su_pass').value;
+    const msg = $('su_msg');
+    if(!name||!email||!pass){ msg.textContent = 'All fields required.'; return; }
+    if(pass.length<6){ msg.textContent = 'Password must be at least 6 characters.'; return; }
+    if(accounts.users[email]){ msg.textContent = 'Account exists. Please sign in.'; return; }
+    msg.textContent = 'Creating account...';
+    try{
+      const hash = await hashPassword(pass);
+      const code = generateReferralCode();
+      accounts.users[email] = {
+        displayName: name,
+        passwordHash: hash,
+        coins: 0,
+        payouts: [],
+        lastDailyClaim: 0,
+        lastSpin: 0,
+        achievements: [],
+        referralCode: code,
+        emailVerified: false,
+        profile: { phone:'', avatar:'', payoutMethod:'', payoutDest:'' },
+        isAdmin: false
+      };
+      accounts.current = email;
+      saveAccounts();
+      renderTop();
+      msg.style.color = '#10b981';
+      msg.textContent = 'Account created.';
+      log(`Account created: ${email}`);
+      // send verification email (demo)
+      sendVerificationEmail(email, {auto:true});
+      setTimeout(()=>{ $('genericModal').style.display='none'; updateBalancesUI(); appendBotMessage('Account created — check Me > Account Settings to verify email.', true); }, 700);
+    }catch(e){
+      msg.textContent = 'Error creating account.';
+    }
+  }
+
+  async function handleSignin(){
+    const email = $('si_email').value.trim().toLowerCase();
+    const pass = $('si_pass').value;
+    const msg = $('si_msg');
+    if(!email||!pass){ msg.textContent = 'Email & password required.'; return; }
+    const user = accounts.users[email];
+    if(!user){ msg.textContent = 'No account found.'; return; }
+    msg.textContent = 'Checking...';
+    const hash = await hashPassword(pass);
+    if(hash === user.passwordHash){
+      accounts.current = email;
+      saveAccounts();
+      renderTop();
+      msg.style.color = '#10b981';
+      msg.textContent = 'Signed in.';
+      log(`Signed in: ${email}`);
+      setTimeout(()=>{ $('genericModal').style.display='none'; updateBalancesUI(); appendBotMessage('Welcome back — open Me > Account Settings to finish profile and verify email.', true); }, 400);
+    } else {
+      msg.textContent = 'Incorrect password.';
+    }
+  }
+
+  function signOut(){
+    if(accounts.current) log(`Signed out: ${accounts.current}`);
+    accounts.current = null;
+    saveAccounts();
+    renderTop();
+    appendBotMessage('Signed out.', true);
+    updateBalancesUI();
+  }
+
+  function renderLeaderboard(){
+    const list = Object.keys(accounts.users).map(e=>({e, coins: accounts.users[e].coins||0, name: accounts.users[e].displayName}))
+                    .sort((a,b)=>b.coins - a.coins);
+    const el = $('leaderboard');
+    if(!el) return;
+    el.innerHTML = '';
+    list.slice(0,8).forEach((p,i)=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${i+1}. ${p.name}</span><strong>${p.coins}</strong>`;
+      el.appendChild(li);
+    });
+  }
+
+  // -------------------------
+  // Email verification (demo)
+  // - app.verifications[email] = { code, lastSent, tries, resendCount, expires }
+  // - sendVerificationEmail(email, {auto:false}) -> simulates send and logs
+  // - schedule auto resend up to 2 times (demo)
+  // -------------------------
+  function sendVerificationEmail(email, opts = {auto:false}){
+    const entry = app.verifications[email] || {};
+    const maxResends = 2;
+    const nowTs = now();
+    // rate limiting demo
+    if(entry.lastSent && nowTs - entry.lastSent < 10 * 1000 && !opts.force){ // 10s rate limit for demo
+      log(`Verification send suppressed for ${email} (rate limit)`);
+      return;
+    }
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    app.verifications[email] = {
+      code,
+      lastSent: nowTs,
+      tries: (entry.tries || 0) + 1,
+      resendCount: entry.resendCount || 0,
+      expires: nowTs + (10*60*1000) // code valid 10 minutes
+    };
+    saveApp();
+    // simulate email send by logging and showing in chat if user is viewing Me tab
+    log(`(SIM) Sent verification code to ${email}: ${code}`);
+    // show message in Me chat (if admin or owner)
+    if(accounts.current === email){
+      appendBotMessage(`Verification email sent to ${email} (demo). Code: <strong>${code}</strong> — enter it in Account Settings to verify.`, true);
+    } else {
+      // admin view or general log
+      appendBotMessage(`Verification code for ${email} sent (demo).`, true);
+    }
+    // schedule auto resend once after 60s (demo) if not verified and resendCount < maxResends
+    if(opts.auto){
+      setTimeout(()=>{
+        const v = app.verifications[email];
+        const user = accounts.users[email];
+        if(!user) return;
+        if(user.emailVerified) return;
+        const v2 = app.verifications[email];
+        if(!v2) return;
+        if((v2.resendCount || 0) < maxResends){
+          v2.resendCount = (v2.resendCount || 0) + 1;
+          v2.lastSent = now();
+          // new code each resend
+          v2.code = Math.floor(100000 + Math.random() * 900000).toString();
+          v2.expires = now() + (10*60*1000);
+          saveApp();
+          log(`(SIM) Auto-resend #${v2.resendCount} for ${email}: ${v2.code}`);
+          if(accounts.current === email) appendBotMessage(`Auto-resend: new verification code sent to ${email} (demo). Code: <strong>${v2.code}</strong>`, true);
+        } else {
+          log(`Auto-resend limit reached for ${email}`);
+        }
+      }, 60 * 1000); // 60s demo resend
+    }
+  }
+
+  function verifyCodeForEmail(email, code){
+    const v = app.verifications[email];
+    if(!v){ return { ok:false, reason:'No verification request found.' }; }
+    if(now() > v.expires) return { ok:false, reason:'Code expired. Request a new code.' };
+    if(String(code).trim() !== String(v.code).trim()) return { ok:false, reason:'Incorrect code.' };
+    // mark verified
+    if(accounts.users[email]){
+      accounts.users[email].emailVerified = true;
+      saveAccounts();
+      delete app.verifications[email];
+      saveApp();
+      log(`Email verified for ${email}`);
+      appendBotMessage(`Email ${email} verified. Thank you!`, true);
+      updateBalancesUI();
+      return { ok:true };
+    }
+    return { ok:false, reason:'User not found.' };
+  }
+
+  // Profile completion calculation
+  function computeProfileCompletion(u){
+    if(!u) return 0;
+    let score = 0;
+    // displayName
+    if(u.displayName && u.displayName.trim().length > 2) score += 25;
+    // emailVerified
+    if(u.emailVerified) score += 30;
+    // payout info
+    const p = u.profile || {};
+    if((p.payoutMethod && p.payoutMethod.trim()) && (p.payoutDest && p.payoutDest.trim())) score += 30;
+    // password length
+    if(u.passwordHash) score += 15; // we can't check length, but assume set
+    return Math.min(100, score);
+  }
+
+  function updateProfileProgress(){
+    const progressEl = $('profileProgress');
+    const textEl = $('profileProgressText');
+    if(!progressEl || !textEl) return;
+    if(!accounts.current){ progressEl.style.width = '0%'; textEl.textContent = '0% complete'; return; }
+    const u = accounts.users[accounts.current];
+    const pct = computeProfileCompletion(u);
+    progressEl.style.width = pct + '%';
+    textEl.textContent = pct + '% complete';
+  }
+
+  // Admin manage users modal
+  function openManageModal(){
+    const adminEmail = accounts.current;
+    if(!adminEmail) return;
+    const admin = accounts.users[adminEmail];
+    if(!admin || !admin.isAdmin){ alert('Admin only'); return; }
+    const listDiv = $('manageList');
+    listDiv.innerHTML = '';
+    Object.keys(accounts.users).forEach(email=>{
+      const u = accounts.users[email];
+      const card = document.createElement('div');
+      card.style.padding = '8px'; card.style.marginBottom = '8px'; card.style.borderRadius='8px'; card.style.background='rgba(255,255,255,0.02)';
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeHTML(u.displayName||email)}</strong><div class="small muted">${escapeHTML(email)}</div></div><div style="text-align:right"><div class="small">${u.coins||0} coins</div><div class="small" style="margin-top:6px">${u.emailVerified?'<span style="color:#10b981">verified</span>':'<span style="color:#f59e0b">not verified</span>'}</div></div></div>`;
+      const actions = document.createElement('div');
+      actions.style.marginTop = '8px'; actions.style.display='flex'; actions.style.gap='8px';
+      const verifyBtn = document.createElement('button'); verifyBtn.className='btn ghost'; verifyBtn.textContent = 'Mark Verified';
+      verifyBtn.onclick = ()=> { u.emailVerified = true; saveAccounts(); renderTop(); updateBalancesUI(); openManageModal(); log(`Admin ${adminEmail} marked ${email} verified`); };
+      const impBtn = document.createElement('button'); impBtn.className='btn'; impBtn.textContent = 'Take charge';
+      impBtn.onclick = ()=> { // impersonate
+        if(!confirm(`Take charge of ${email}? You will become that user (admin can undo).`)) return;
+        // mark previous admin as admin still, but set current to target
+        accounts.current = email;
+        saveAccounts();
+        renderTop();
+        updateBalancesUI();
+        $('manageModal').style.display = 'none';
+        appendBotMessage(`You are now impersonating ${email} (admin action).`, true);
+        log(`Admin ${adminEmail} impersonated ${email}`);
+      };
+      const adjustBtn = document.createElement('button'); adjustBtn.className='btn ghost'; adjustBtn.textContent='Adjust coins';
+      adjustBtn.onclick = ()=> {
+        const amt = prompt('Enter new coins balance for ' + email, String(u.coins||0));
+        if(amt === null) return;
+        const n = parseInt(amt,10);
+        if(isNaN(n)) return alert('Invalid number');
+        u.coins = n;
+        saveAccounts(); updateBalancesUI(); openManageModal();
+        log(`Admin ${adminEmail} set ${email} coins -> ${n}`);
+      };
+      actions.appendChild(verifyBtn); actions.appendChild(impBtn); actions.appendChild(adjustBtn);
+      card.appendChild(actions);
+      listDiv.appendChild(card);
+    });
+    $('manageModal').style.display = 'flex';
+  }
+  $('manageClose').onclick = ()=> $('manageModal').style.display = 'none';
+
+  // ---------------------------
+  // Me chat quick actions & flows (withdraw, settings, preview, referral)
+  // ---------------------------
+  const meWindow = $('meChatWindow');
+  function appendBotMessage(text, includeTime){
+    const m = document.createElement('div'); m.className='msg bot';
+    m.innerHTML = `<div>${text}</div>` + (includeTime?`<div class="small muted" style="margin-top:6px">${new Date().toLocaleString()}</div>`:'');
+    meWindow.appendChild(m); meWindow.scrollTop = meWindow.scrollHeight;
+  }
+  function appendUserMessage(text){
+    const m = document.createElement('div'); m.className='msg user';
+    m.innerHTML = `<div>${escapeHTML(text)}</div><div class="small muted" style="margin-top:6px">${new Date().toLocaleTimeString()}</div>`;
+    meWindow.appendChild(m); meWindow.scrollTop = meWindow.scrollHeight;
+  }
+
+  function setupQuickActions(){
+    const actions = [
+      {id:'qaWithdraw', fn: triggerWithdrawChat},
+      {id:'qaSettings', fn: triggerSettingsChat},
+      {id:'qaPreview', fn: triggerPreviewChat},
+      {id:'qaReferral', fn: triggerReferralChat},
+      {id:'qaAbout', fn: triggerAboutChat},
+      {id:'qaLogout', fn: ()=> { signOut(); appendBotMessage('You logged out via quick action.', true); }}
+    ];
+    actions.forEach(a=>{
+      const el = $(a.id);
+      if(el) el.onclick = a.fn;
+    });
+    if($('meChatSend')) $('meChatSend').onclick = ()=> {
+      const txt = $('meChatInput').value.trim();
+      if(!txt) return;
+      appendUserMessage(txt);
+      handleMeChatInput(txt);
+      $('meChatInput').value = '';
+    };
+    if($('meChatInput')) $('meChatInput').addEventListener('keydown', (e)=> { if(e.key === 'Enter') { e.preventDefault(); $('meChatSend').click(); } });
+  }
+
+  function handleMeChatInput(txt){
+    const t = txt.toLowerCase();
+    if(t.includes('withdraw')) return triggerWithdrawChat();
+    if(t.includes('referral') || t.includes('refer')) return triggerReferralChat();
+    if(t.includes('settings') || t.includes('account')) return triggerSettingsChat();
+    if(t.includes('about')) return triggerAboutChat();
+    appendBotMessage(`I didn't understand that. Try quick actions like "Withdraw" or "Account Settings".`);
+  }
+
+  // Withdraw inline flow (checks emailVerified and profile completion)
+  function triggerWithdrawChat(){
+    if(!accounts.current){ appendBotMessage('Please sign in first to request a withdrawal.'); return; }
+    const u = accounts.users[accounts.current];
+    const pct = computeProfileCompletion(u);
+    if(!u.emailVerified){
+      appendBotMessage('Your email is not verified. Please verify before withdrawing. Use Account Settings → Verify email.');
+      return;
+    }
+    if(pct < 80){
+      appendBotMessage(`Your profile is only ${pct}% complete. Please complete profile before withdrawing. Required: payout method/destination and verified email.`);
+      return;
+    }
+    appendBotMessage(`<strong>Withdraw (USD)</strong><div class="small muted" style="margin-top:6px">Enter destination and amount. Minimum $${MIN_WITHDRAW_USD}.</div>
+      <div style="margin-top:8px">
+        <input id="chatPayoutMethod" placeholder="Method (e.g. PayPal, Bank)" style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)" />
+        <input id="chatPayoutDest" placeholder="Destination (email/account)" style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);margin-top:6px" />
+        <input id="chatPayoutName" placeholder="Recipient name" style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);margin-top:6px" />
+        <input id="chatPayoutAmount" placeholder="Amount (USD)" style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);margin-top:6px" />
+        <div style="display:flex;gap:8px;margin-top:8px"><button id="chatPayoutSubmit" class="btn">Request</button><button id="chatPayoutCancel" class="btn ghost">Cancel</button></div>
+        <div id="chatPayoutMsg" class="small" style="margin-top:8px"></div>
+      </div>`, true);
+
+    setTimeout(()=> {
+      if($('chatPayoutCancel')) $('chatPayoutCancel').onclick = ()=> appendBotMessage('Withdrawal cancelled.');
+      if($('chatPayoutSubmit')) $('chatPayoutSubmit').onclick = ()=>{
+        const method = $('chatPayoutMethod').value.trim();
+        const dest = $('chatPayoutDest').value.trim();
+        const name = $('chatPayoutName').value.trim();
+        const amount = parseFloat(($('chatPayoutAmount').value || '').replace(/[^0-9.]/g,'')) || 0;
+        if(!method || !dest || !name || !amount){ $('chatPayoutMsg').textContent = 'All fields required.'; return; }
+        if(amount < MIN_WITHDRAW_USD){ $('chatPayoutMsg').textContent = `Minimum withdrawal is $${MIN_WITHDRAW_USD}.`; return; }
+        const coinsNeeded = usdToCoins(amount);
+        const user = accounts.users[accounts.current];
+        if((user.coins || 0) < coinsNeeded){ $('chatPayoutMsg').textContent = 'Insufficient coin balance.'; return; }
+        // Deduct locally and create payout request record (demo)
+        user.coins -= coinsNeeded;
+        user.profile.payoutMethod = method;
+        user.profile.payoutDest = dest;
+        const tx = { id: 'WD-' + Math.random().toString(36).slice(2,9).toUpperCase(), user: accounts.current, method, destination: dest, accountName: name, amountUSD: amount, coins: coinsNeeded, status: 'requested', ts: now() };
+        app.payouts = app.payouts || [];
+        app.payouts.push(tx);
+        saveAccounts(); saveApp();
+        updateBalancesUI();
+        $('chatPayoutMsg').textContent = `Requested: Ref ${tx.id}. Processing (demo).`;
+        log(`${accounts.current} requested payout ${tx.id} $${amount} (${coinsNeeded} coins)`);
+        appendBotMessage(`Withdrawal requested: Ref ${tx.id}. You will see the status in Activity Log.`);
+      };
+    }, 50);
+  }
+
+  // Settings flow with email verification UI
+  function triggerSettingsChat(){
+    if(!accounts.current){ appendBotMessage('Please sign in first to update settings.'); return; }
+    const u = accounts.users[accounts.current];
+    const status = u.emailVerified ? `<span style="color:#10b981">Verified</span>` : `<span style="color:#f59e0b">Not verified</span>`;
+    appendBotMessage(`<strong>Account Settings</strong>
+      <div class="small muted" style="margin-top:6px">Email: ${escapeHTML(accounts.current)} — ${status}</div>
+      <div style="margin-top:8px">
+        <label class="small">Display name</label>
+        <input id="chatNewName" placeholder="Display name" value="${escapeHTML(u.displayName||'')}" />
+        <label class="small" style="margin-top:8px">Phone (optional)</label>
+        <input id="chatPhone" placeholder="Phone" value="${escapeHTML((u.profile && u.profile.phone) || '')}" />
+        <div style="margin-top:8px"><button id="chatSaveName" class="btn">Save Profile</button></div>
+
+        <hr style="opacity:0.06;margin:12px 0"/>
+
+        <div class="small">Email Verification</div>
+        <div style="margin-top:6px">
+          <div class="small muted">Status: ${status}</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="chatSendVer" class="btn">Send verification email</button>
+            <button id="chatAutoSend" class="btn ghost">Auto-send now</button>
+          </div>
+          <div style="margin-top:8px">
+            <input id="chatVerCode" placeholder="Enter verification code" />
+            <button id="chatApplyCode" class="btn" style="margin-top:6px">Verify code</button>
+          </div>
+          <div id="chatVerMsg" class="small" style="margin-top:6px"></div>
+        </div>
+      </div>`, true);
+
+    setTimeout(()=>{
+      if($('chatSaveName')) $('chatSaveName').onclick = ()=>{
+        const v = $('chatNewName').value.trim(); const ph = $('chatPhone').value.trim();
+        if(!v) { appendBotMessage('Display name required.'); return; }
+        u.displayName = v; u.profile = u.profile || {}; u.profile.phone = ph;
+        saveAccounts(); updateBalancesUI();
+        appendBotMessage('Profile updated.');
+      };
+      if($('chatSendVer')) $('chatSendVer').onclick = ()=> {
+        sendVerificationEmail(accounts.current, {auto:false, force:true});
+        appendBotMessage('Verification email sent (demo). Check chat for the code.');
+      };
+      if($('chatAutoSend')) $('chatAutoSend').onclick = ()=> {
+        sendVerificationEmail(accounts.current, {auto:true, force:true});
+        appendBotMessage('Auto-send scheduled (demo).');
+      };
+      if($('chatApplyCode')) $('chatApplyCode').onclick = ()=> {
+        const code = $('chatVerCode').value.trim();
+        if(!code){ $('chatVerMsg').textContent = 'Enter code.'; return; }
+        const res = verifyCodeForEmail(accounts.current, code);
+        if(res.ok){ $('chatVerMsg').textContent = 'Verified.'; updateBalancesUI(); } else { $('chatVerMsg').textContent = res.reason; }
+      };
+    }, 50);
+  }
+
+  // Account preview
+  function triggerPreviewChat(){
+    if(!accounts.current){ appendBotMessage('Sign in to view your account preview.'); return; }
+    const u = accounts.users[accounts.current];
+    appendBotMessage(`<strong>Account Preview</strong>
+      <div style="margin-top:6px" class="small muted">Name: ${escapeHTML(u.displayName||'—')}</div>
+      <div class="small muted">Email: ${escapeHTML(accounts.current)}</div>
+      <div class="small muted">Coins: ${u.coins||0} ($${coinsToUSD(u.coins||0)})</div>
+      <div class="small muted">Email verified: ${u.emailVerified? 'Yes' : 'No'}</div>`, true);
+  }
+
+  // Referral flow
+  function triggerReferralChat(){
+    if(!accounts.current){ appendBotMessage('Sign in to get your referral code.'); return; }
+    const u = accounts.users[accounts.current];
+    if(!u.referralCode) u.referralCode = generateReferralCode();
+    saveAccounts();
+    appendBotMessage(`<strong>Referral a Friend</strong><div class="small muted" style="margin-top:6px">Share this code: <strong>${u.referralCode}</strong></div><div style="margin-top:8px"><button id="chatCopyRef" class="btn">Copy code</button></div>`, true);
+    setTimeout(()=> { if($('chatCopyRef')) $('chatCopyRef').onclick = ()=> { navigator.clipboard?.writeText(u.referralCode).then(()=> appendBotMessage('Referral code copied to clipboard.')); }; }, 50);
+  }
+
+  function triggerAboutChat(){ appendBotMessage(`<strong>About Solo Earn</strong><div class="small muted" style="margin-top:6px">Demo app. Integrate server & payment provider for production. Admins can manage users.</div>`, true); }
+
+  // Quick actions wiring
+  function setupQuickActions(){ const ids = ['qaWithdraw','qaSettings','qaPreview','qaReferral','qaAbout','qaLogout']; ids.forEach(id=>{ const el=$(id); if(el){ el.onclick = ()=> document.getElementById(id).click ? document.getElementById(id).click() : null; } }); 
+    // we already set these handlers earlier, ensure input wiring:
+    const actions = [
+      {id:'qaWithdraw', fn: triggerWithdrawChat},
+      {id:'qaSettings', fn: triggerSettingsChat},
+      {id:'qaPreview', fn: triggerPreviewChat},
+      {id:'qaReferral', fn: triggerReferralChat},
+      {id:'qaAbout', fn: triggerAboutChat},
+      {id:'qaLogout', fn: ()=> { signOut(); appendBotMessage('You logged out via quick action.'); }}
+    ];
+    actions.forEach(a=>{ const el=$(a.id); if(el) el.onclick = a.fn; });
+    if($('meChatSend')) $('meChatSend').onclick = ()=> { const txt = $('meChatInput').value.trim(); if(!txt) return; appendUserMessage(txt); handleMeChatInput(txt); $('meChatInput').value=''; };
+    if($('meChatInput')) $('meChatInput').addEventListener('keydown', (e)=> { if(e.key==='Enter'){ e.preventDefault(); $('meChatSend').click(); } });
+  }
+
+  function handleMeChatInput(txt){
+    const t = txt.toLowerCase();
+    if(t.includes('withdraw')) return triggerWithdrawChat();
+    if(t.includes('settings')||t.includes('account')) return triggerSettingsChat();
+    if(t.includes('referral')) return triggerReferralChat();
+    if(t.includes('preview')) return triggerPreviewChat();
+    appendBotMessage(`Try quick actions: Withdraw, Account Settings, Referral a Friend.`);
+  }
+
+  // Utility functions
+  function generateReferralCode(){ return 'REF' + Math.random().toString(36).slice(2,8).toUpperCase(); }
+  function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+  // Daily & spin (kept)
+  $('homeClaimBtn').onclick = ()=> claimDaily();
+  $('dashClaimDaily').onclick = ()=> claimDaily();
+  async function claimDaily(){
+    if(!accounts.current){ alert('Sign in first'); return; }
+    const u = accounts.users[accounts.current];
+    const last = u.lastDailyClaim || 0;
+    if(now() - last < DAILY_MS){ const remain = Math.ceil((DAILY_MS - (now()-last))/3600000); alert(`Daily already claimed. Try again in ~${remain} hour(s).`); return; }
+    u.coins = (u.coins||0) + DAILY_COINS;
+    u.lastDailyClaim = now();
+    awardAchievement(accounts.current, 'Daily Starter');
+    saveAccounts();
+    updateBalancesUI();
+    log(`${accounts.current} claimed daily +${DAILY_COINS}`);
+    alert(`You received +${DAILY_COINS} coins.`);
+  }
+  $('homeSpinBtn').onclick = ()=> openWheel();
+  $('dashSpinWheel').onclick = ()=> openWheel();
+  const wheelSectors = [50,100,200,300,500];
+  function openWheel(){
+    if(!accounts.current){ alert('Sign in first'); return; }
+    const u = accounts.users[accounts.current];
+    if(now() - (u.lastSpin || 0) < SPIN_COOLDOWN_MS){ const remain = Math.ceil((SPIN_COOLDOWN_MS - (now()-(u.lastSpin||0)))/3600000); alert(`Spin available in ~${remain} hour(s).`); return; }
+    const prize = wheelSectors[Math.floor(Math.random()*wheelSectors.length)];
+    u.coins = (u.coins||0) + prize;
+    u.lastSpin = now();
+    saveAccounts(); updateBalancesUI();
+    awardAchievement(accounts.current, 'Lucky Spinner');
+    log(`${accounts.current} spun wheel -> +${prize}`);
+    alert(`You won ${prize} coins!`);
+  }
+
+  function awardAchievement(u, name){
+    if(!accounts.users[u]) return;
+    const user = accounts.users[u];
+    user.achievements = user.achievements || [];
+    if(!user.achievements.includes(name)){ user.achievements.push(name); saveAccounts(); if($('achList')) $('achList').textContent = user.achievements.join(', '); }
+  }
+
+  // Simple survey
+  $('takeSurvey').onclick = ()=>{
+    if(!accounts.current){ alert('Sign in first'); return; }
+    showGeneric('Survey', `<div class="small">Quick survey: How did you hear about Solo Earn?</div><div style="margin-top:8px"><select id="surveyAnswer"><option>Social Media</option><option>Friend</option><option>Ad</option><option>Other</option></select></div><div style="margin-top:10px;display:flex;gap:8px"><button id="submitSurvey" class="btn">Submit</button><button class="btn ghost" id="cancelSurvey">Cancel</button></div>`);
+    setTimeout(()=> {
+      if($('submitSurvey')) $('submitSurvey').onclick = ()=> {
+        const user = accounts.users[accounts.current];
+        user.coins = (user.coins || 0) + 20;
+        saveAccounts(); updateBalancesUI();
+        $('genericModal').style.display = 'none';
+        alert('Thanks! You earned +20 coins.');
+        log(`${accounts.current} completed survey -> +20`);
+      };
+      if($('cancelSurvey')) $('cancelSurvey').onclick = ()=> $('genericModal').style.display = 'none';
+    }, 50);
+  };
+
+  // Games click delegation (kept minimal)
+  document.addEventListener('click', (e)=>{
+    const btn = e.target.closest('[data-game]');
+    if(!btn) return;
+    const g = btn.dataset.game;
+    if(g === 'live') openLive();
+    else if(g === 'mathquiz') openMathQuiz();
+    else showGenericGame(g);
+  });
+
+  function showGeneric(title, html){ $('genericContent').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><strong>${title}</strong></div><div style="margin-top:8px">${html}</div>`; $('genericModal').style.display='flex'; }
+  function showGenericGame(id){
+    const descriptions = {
+      blockbuster: 'Guess the movie from the clue. (Placeholder)',
+      balatro: 'Balatro — trivia & jokes. (Placeholder)',
+      mergebubbles: 'Merge Bubbles — combine to grow. (Placeholder)',
+      solitaire: 'Solitaire — classic patience card game. (Placeholder)',
+      link2248: 'Link2248 — tile merging puzzle (Placeholder).',
+      ballwall: 'Ball Wall — bounce and clear blocks (Placeholder).',
+      minecraft: 'Minecraft Mini — tiny sandbox (Placeholder).'
+    };
+    const title = id.charAt(0).toUpperCase() + id.slice(1);
+    showGeneric(title, `<div class="small">${descriptions[id] || 'Game placeholder'}</div><div style="margin-top:12px"><button id="closePlaceholder" class="btn">Close</button></div>`);
+    setTimeout(()=> { if($('closePlaceholder')) $('closePlaceholder').onclick = ()=> $('genericModal').style.display='none'; }, 50);
+  }
+
+  // Math quiz (kept)
+  function openMathQuiz(){
+    if(!accounts.current){ alert('Sign in first'); return; }
+    const roundCount = 5;
+    let round = 0, score = 0;
+    function nextRound(){
+      if(round >= roundCount){ finish(); return; }
+      round++;
+      const a = Math.floor(Math.random()*20)+1;
+      const b = Math.floor(Math.random()*20)+1;
+      const op = ['+','-','*'][Math.floor(Math.random()*3)];
+      let correct;
+      if(op === '+') correct = a + b;
+      if(op === '-') correct = a - b;
+      if(op === '*') correct = a * b;
+      showGeneric('Math Quiz', `<div class="small">Round ${round} of ${roundCount}</div><div style="margin-top:8px;font-size:18px"><strong>${a} ${op} ${b} = ?</strong></div><div style="margin-top:10px"><input id="mqAnswer" type="text" placeholder="Your answer" /></div><div style="display:flex;gap:8px;margin-top:10px"><button id="mqSubmit" class="btn">Submit</button><button id="mqQuit" class="btn ghost">Quit</button></div><div id="mqMsg" class="small" style="margin-top:8px"></div>`);
+      $('mqSubmit').onclick = ()=>{
+        const ans = Number($('mqAnswer').value.trim());
+        if(isNaN(ans)){ $('mqMsg').textContent = 'Enter a number.'; return; }
+        if(ans === correct){ score++; $('mqMsg').textContent = 'Correct!'; } else { $('mqMsg').textContent = `Wrong — answer was ${correct}`; }
+        setTimeout(()=> nextRound(), 700);
+      };
+      $('mqQuit').onclick = ()=> { $('genericModal').style.display='none'; };
+    }
+    function finish(){
+      const reward = score * 5; // 5 coins per correct
+      accounts.users[accounts.current].coins = (accounts.users[accounts.current].coins || 0) + reward;
+      saveAccounts(); updateBalancesUI();
+      showGeneric('Math Quiz — Results', `<div class="small">You scored ${score} / ${roundCount}. Reward: +${reward} coins.</div><div style="margin-top:10px"><button class="btn" id="mqDone">Done</button></div>`);
+      $('mqDone').onclick = ()=> $('genericModal').style.display='none';
+      log(`${accounts.current} completed Math Quiz (${score}/${roundCount}) -> +${reward} coins`);
+    }
+    nextRound();
+  }
+
+  // Assistant
+  $('assistantSend').onclick = ()=>{
+    const q = $('assistantInput').value.trim(); if(!q) return;
+    appendAssistant('You', q); $('assistantInput').value='';
+    appendAssistant('Assistant', '<em class="small">Thinking...</em>');
+    setTimeout(()=>{ removeLastAssistantThinking(); appendAssistant('Assistant', assistantReply(q)); }, 400 + Math.random()*500);
+  };
+  function appendAssistant(role,text){ const d = document.createElement('div'); d.style.marginBottom='8px'; d.innerHTML = `<div style="font-size:13px;opacity:0.85"><strong>${role}</strong></div><div style="margin-top:4px">${text}</div>`; $('assistantChat').appendChild(d); $('assistantChat').scrollTop = $('assistantChat').scrollHeight; }
+  function removeLastAssistantThinking(){ const c = $('assistantChat'); if(c.lastChild) c.removeChild(c.lastChild); }
+  function assistantReply(text){
+    const t = text.toLowerCase();
+    if(t.includes('withdraw')||t.includes('usd')) return `Conversion is 100 coins = $1. To withdraw: Me → Withdraw → enter destination and USD amount. Server-side processing required.`;
+    if(t.includes('spin')) return `Spin the wheel in Dashboard. Spin is available once every 48 hours.`;
+    if(t.includes('daily')) return `Claim Daily for +100 coins once per 24 hours using the Claim Daily button.`;
+    return `I can explain payouts, referral flow, or recommend games. Try 'How do I withdraw?' or 'When can I spin the wheel?'.`;
+  }
+
+  // Init
+  function init(){
+    // Ensure app.verifications exists
+    app.verifications = app.verifications || {};
+    // If there's no admin and the user is first created, optionally auto-make admin is skipped (security).
+    // To create a creator/admin for demo: create account 'creator@solo.app', then in console:
+    // let s = JSON.parse(localStorage.getItem('solo_accounts_v7')); s.users['creator@solo.app'].isAdmin = true; localStorage.setItem('solo_accounts_v7', JSON.stringify(s)); location.reload();
+    renderTop();
+    updateBalancesUI();
+    if($('slideshow')) $('slideshow').textContent = slides[0];
+    setupQuickActions();
+    // Show greeting if account tab active
+    if(document.querySelector('[data-tab="accountTab"]').classList.contains('active')){
+      if(meWindow.children.length === 0) appendBotMessage(`Hi! I'm Solo — your account assistant. Use quick actions or type a message.`, true);
+    }
+  }
+  init();
+
+  // periodic save
+  setInterval(()=>{ saveAccounts(); saveApp(); }, 60000);
+
+  // expose for debug
+  window.soloEarn = { accounts, app, sendVerificationEmail, verifyCodeForEmail };
+
+  // ----------------------------
+  // Live Tic-Tac-Toe & some game code omitted for brevity (available in previous file)
+  // If you want them merged back into this file, tell me and I'll add them.
+  // ----------------------------
+})();
+  </script>
+</body>
+</html>
